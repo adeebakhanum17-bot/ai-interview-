@@ -15,6 +15,11 @@ const userSchema = new mongoose.Schema({
         unique:true,
         sparse:true
     },
+    googleSub:{
+        type:String,
+        unique:true,
+        sparse:true
+    },
     credits:{
         type:Number,
         default:500
