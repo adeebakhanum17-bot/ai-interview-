@@ -1,6 +1,8 @@
 import express from "express"
 import dotenv from "dotenv"
 import dns from "node:dns";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import connectDb from "./config/connectDb.js"
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser"
@@ -59,6 +61,15 @@ app.use("/api/user", userRouter)
 app.use("/api/interview" , interviewRouter)
 app.use("/api/payment" , paymentRouter)
 app.use("/api/journey" , journeyRouter)
+
+const clientDistPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../client/dist");
+app.use(express.static(clientDistPath));
+app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path === "/api" || req.path.startsWith("/api/")) return next();
+    return res.sendFile(path.join(clientDistPath, "index.html"), (error) => {
+        if (error) next(error);
+    });
+});
 
 const PORT = process.env.PORT || 8000
 const startServer = async () => {

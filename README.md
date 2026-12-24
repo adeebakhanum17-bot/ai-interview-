@@ -16,11 +16,14 @@ AI Interview Platform is a React website with an Express API and MongoDB-backed 
 
 See `client/MOBILE_SETUP.md` for Android/iOS configuration and build instructions.
 
-## Deploy to Render
+## Deploy one Render Web Service
 
-The root `render.yaml` defines the Vite static site and Express API as a single Render Blueprint. In Render, create a new Blueprint from this repository and provide the secret values it requests:
+The Express server serves both the built React website and the API from one Render Web Service. Create **New → Web Service** from this repository, set the root directory to `.`, and use:
 
-- `MONGO_URI`: a MongoDB Atlas connection string reachable from Render.
-- `OPENROUTER_API_KEY` and Razorpay values as needed by those features.
+- Build command: `npm ci --prefix client && npm run build --prefix client && npm ci --prefix server`
+- Start command: `npm start --prefix server`
+- Health check path: `/health`
 
-The Blueprint connects the static site and API host settings, builds the React app, and configures `/health` for the API. Firebase setup is deferred, so Google sign-in will not work in production until Firebase Admin credentials and the Google OAuth client ID are added to Render. After Firebase is configured, add the deployed site hostname to Firebase Authentication's authorized domains and add the website origin to the Google/Firebase OAuth authorized origins where requested.
+Set `MONGO_URI` to a MongoDB Atlas connection string reachable from Render. Set `NODE_ENV` to `production`; create a long random `JWT_SECRET`. `OPENROUTER_API_KEY`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET` are optional and enable their respective features. Use Node 22.12 or newer.
+
+The frontend uses same-origin API requests in production, so no separate static-site URL or CORS setting is needed. Firebase setup is deferred; users cannot sign in or use protected interview features until Firebase Admin credentials and the Google OAuth client ID are configured later.

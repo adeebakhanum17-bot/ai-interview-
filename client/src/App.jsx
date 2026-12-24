@@ -16,8 +16,10 @@ import JourneyPage from './pages/JourneyPage'
 import JourneySetupPage from './pages/JourneySetupPage'
 import JourneyOverallDashboard from './pages/JourneyOverallDashboard'
 
-const configuredServerUrl = (import.meta.env.VITE_SERVER_URL || "http://localhost:8000").trim()
-export const ServerUrl = (configuredServerUrl.includes("://") ? configuredServerUrl : `https://${configuredServerUrl}`).replace(/\/$/, "")
+const configuredServerUrl = import.meta.env.VITE_SERVER_URL?.trim()
+export const ServerUrl = configuredServerUrl
+  ? (configuredServerUrl.startsWith("/") || configuredServerUrl.includes("://") ? configuredServerUrl : `https://${configuredServerUrl}`).replace(/\/$/, "")
+  : (import.meta.env.DEV ? "http://localhost:8000" : "")
 
 function App() {
 
